@@ -1,3 +1,12 @@
+---
+title: Peaky Builders
+emoji: 🚀
+colorFrom: blue
+colorTo: purple
+sdk: docker
+pinned: false
+---
+
 # CodeReviewEnv — OpenEnv Hackathon Submission
 
 An OpenEnv-compliant environment where an AI agent performs code reviews on
