@@ -5,6 +5,8 @@ import sys
 import requests
 from typing import Optional
 
+print("Restarting...")
+
 from env.environment import CodeReviewEnv
 from env.models import Action, ReviewComment, IssueSeverity
 
