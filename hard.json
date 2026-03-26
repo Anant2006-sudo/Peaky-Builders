@@ -1,0 +1,37 @@
+{
+  "name": "hard",
+  "description": "Review an async Python rate limiter class used to throttle API calls. Find concurrency issues, logic errors, and resource leaks.",
+  "language": "python",
+  "context": "This rate limiter is used in a high-throughput microservice that makes external API calls from multiple async workers. It should allow max_calls per period seconds.",
+  "max_steps": 1,
+  "code": "import asyncio\nimport time\nfrom collections import deque\n\nclass RateLimiter:\n    def __init__(self, max_calls: int, period: float):\n        self.max_calls = max_calls\n        self.period = period\n        self.calls = deque()\n        self._lock = asyncio.Lock()\n\n    async def acquire(self):\n        now = time.time()\n        # Remove expired timestamps\n        while self.calls and self.calls[0] < now - self.period:\n            self.calls.popleft()\n\n        if len(self.calls) >= self.max_calls:\n            sleep_time = self.period - (now - self.calls[0])\n            await asyncio.sleep(sleep_time)\n\n        self.calls.append(now)\n\n    async def __aenter__(self):\n        await self.acquire()\n        return self\n\n    async def __aexit__(self, *args):\n        pass\n\n\nasync def fetch_data(limiter, url):\n    async with limiter:\n        # Simulate API call\n        print(f\"Fetching {url} at {time.time():.2f}\")\n        await asyncio.sleep(0.1)\n        return f\"data from {url}\"\n\nasync def main():\n    limiter = RateLimiter(max_calls=5, period=1.0)\n    urls = [f\"https://api.example.com/{i}\" for i in range(20)]\n    tasks = [fetch_data(limiter, url) for url in urls]\n    results = await asyncio.gather(*tasks)\n    return results\n",
+  "ground_truth": {
+    "verdict": "request_changes",
+    "bugs": [
+      {
+        "line": 13,
+        "severity": "critical",
+        "keywords": ["race condition", "lock", "async", "atomic", "concurrent", "acquire"],
+        "description": "acquire() reads and mutates self.calls without holding the lock — race condition under concurrent access"
+      },
+      {
+        "line": 18,
+        "severity": "high",
+        "keywords": ["negative", "sleep_time", "negative sleep", "clamp", "max(0"],
+        "description": "sleep_time can be negative if calls[0] is stale — asyncio.sleep with negative value raises an error"
+      },
+      {
+        "line": 18,
+        "severity": "medium",
+        "keywords": ["busy-wait", "spin", "loop", "retry", "sleep once", "starvation"],
+        "description": "After sleeping, the function does not re-check the rate limit — can still exceed max_calls under concurrency"
+      },
+      {
+        "line": 19,
+        "severity": "high",
+        "keywords": ["sleep", "append", "timestamp", "stale", "after sleep", "now"],
+        "description": "self.calls.append(now) appends the pre-sleep timestamp — should re-capture time.time() after sleeping"
+      }
+    ]
+  }
+}

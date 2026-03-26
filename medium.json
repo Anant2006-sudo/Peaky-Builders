@@ -1,0 +1,37 @@
+{
+  "name": "medium",
+  "description": "Review a Python user authentication function. Find security vulnerabilities and logic errors.",
+  "language": "python",
+  "context": "This is part of a web application backend. The function checks user credentials against a database.",
+  "max_steps": 1,
+  "code": "import sqlite3\n\ndef authenticate_user(username, password):\n    conn = sqlite3.connect('users.db')\n    cursor = conn.cursor()\n\n    # Query the database for the user\n    query = f\"SELECT * FROM users WHERE username = '{username}' AND password = '{password}'\"\n    cursor.execute(query)\n    user = cursor.fetchone()\n\n    if user:\n        return True\n    else:\n        return False\n\n    conn.close()  # cleanup\n\ndef login(username, password):\n    if authenticate_user(username, password):\n        print(f\"Welcome {username}!\")\n        session_token = username + \"_token\"\n        return session_token\n    else:\n        print(\"Login failed\")\n        return None\n",
+  "ground_truth": {
+    "verdict": "request_changes",
+    "bugs": [
+      {
+        "line": 8,
+        "severity": "critical",
+        "keywords": ["SQL injection", "f-string", "parameterized", "query", "sanitize"],
+        "description": "SQL injection vulnerability via f-string query construction"
+      },
+      {
+        "line": 8,
+        "severity": "critical",
+        "keywords": ["plaintext", "password", "hash", "bcrypt", "hashing", "store"],
+        "description": "Passwords compared in plaintext — should be hashed"
+      },
+      {
+        "line": 15,
+        "severity": "medium",
+        "keywords": ["unreachable", "conn.close", "dead code", "after return"],
+        "description": "conn.close() is unreachable — after the return statements"
+      },
+      {
+        "line": 21,
+        "severity": "high",
+        "keywords": ["token", "predictable", "random", "secure", "secrets", "uuid"],
+        "description": "Session token is predictable (just username + '_token')"
+      }
+    ]
+  }
+}

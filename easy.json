@@ -1,0 +1,19 @@
+{
+  "name": "easy",
+  "description": "Review a Python function that calculates the average of a list of numbers. Identify any bugs or issues.",
+  "language": "python",
+  "context": "This function is used in a school grade calculator. It will receive a list of integer scores (0-100).",
+  "max_steps": 1,
+  "code": "def calculate_average(scores):\n    total = 0\n    for score in scores:\n        total = total + score\n    average = total / len(scores)\n    return average\n\n# Example usage\nprint(calculate_average([85, 90, 78]))\nprint(calculate_average([]))  # Edge case\n",
+  "ground_truth": {
+    "verdict": "request_changes",
+    "bugs": [
+      {
+        "line": 5,
+        "severity": "critical",
+        "keywords": ["ZeroDivisionError", "division", "empty", "zero", "len"],
+        "description": "Division by zero when scores list is empty"
+      }
+    ]
+  }
+}

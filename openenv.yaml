@@ -1,0 +1,71 @@
+name: code-review-env
+version: "1.0.0"
+description: >
+  A real-world code review environment where an AI agent must identify bugs,
+  security vulnerabilities, and logic errors in Python code snippets.
+  The agent is rewarded for accurate, well-labelled findings.
+
+tags:
+  - openenv
+  - code-review
+  - software-engineering
+  - security
+
+author: "OpenEnv Hackathon Submission"
+
+tasks:
+  - name: easy
+    description: "Review a simple Python function with one critical divide-by-zero bug"
+    difficulty: easy
+    expected_score_range: [0.6, 1.0]
+
+  - name: medium
+    description: "Review an authentication function with SQL injection, plaintext passwords, and logic errors"
+    difficulty: medium
+    expected_score_range: [0.4, 0.85]
+
+  - name: hard
+    description: "Review an async rate limiter with race conditions and concurrency bugs"
+    difficulty: hard
+    expected_score_range: [0.2, 0.75]
+
+observation_space:
+  type: object
+  fields:
+    code_snippet: string
+    language: string
+    task_description: string
+    context: string (optional)
+    step: integer
+    max_steps: integer
+    feedback: string (optional)
+
+action_space:
+  type: object
+  fields:
+    comments:
+      type: array
+      items:
+        line: integer
+        severity: "critical|high|medium|low|info"
+        message: string
+        suggestion: string (optional)
+    overall_verdict: "approve|request_changes|comment"
+    summary: string
+
+reward:
+  type: float
+  range: [0.0, 1.0]
+  partial_credit: true
+  components:
+    - bugs_found (40%)
+    - false_positive_penalty (15%)
+    - severity_accuracy (25%)
+    - verdict_correct (20%)
+
+baseline_scores:
+  model: gpt-4o-mini
+  easy: 0.82
+  medium: 0.61
+  hard: 0.44
+  average: 0.62
