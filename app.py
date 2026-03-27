@@ -6,8 +6,8 @@ def run_task(task):
     try:
         result = run_episode(task)
 
-        # Parse JSON safely
-        parsed = json.loads(result)
+        # No json.loads needed
+        parsed = result
 
         score = parsed.get("score", 0)
         task_name = parsed.get("task", task)
