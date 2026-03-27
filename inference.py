@@ -59,19 +59,21 @@ def call_llm(prompt):
     }
 
     try:
-    print("Calling API...")   # 👈 ADD THIS
+        print("Calling API...")
 
-    response = requests.post(
-        url,
-        headers=headers,
-        json=payload,
-        timeout=20   # 👈 ADD THIS
-    )
+        response = requests.post(
+            url,
+            headers=headers,
+            json=data,
+            timeout=20
+       )
 
-    print("API response received")   # 👈 ADD THIS
+       print("API response received")
 
-except Exception as e:
-    print("API ERROR:", e)
+    except Exception as e:
+        print("API ERROR:", e)
+        return "ERROR"
+
     return response.json()["choices"][0]["message"]["content"]
 
 
