@@ -2,6 +2,7 @@
 title: Peaky Builders
 sdk: gradio
 app_file: app.py
+sdk_version: 6.10.0
 ---
 
 # CodeReviewEnv — OpenEnv Hackathon Submission
