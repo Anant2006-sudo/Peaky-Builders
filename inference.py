@@ -58,7 +58,20 @@ def call_llm(prompt):
         "temperature": 0.1
     }
 
-    response = requests.post(url, headers=headers, json=data)
+    try:
+    print("Calling API...")   # 👈 ADD THIS
+
+    response = requests.post(
+        url,
+        headers=headers,
+        json=payload,
+        timeout=20   # 👈 ADD THIS
+    )
+
+    print("API response received")   # 👈 ADD THIS
+
+except Exception as e:
+    print("API ERROR:", e)
     return response.json()["choices"][0]["message"]["content"]
 
 
@@ -131,8 +144,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-    import time
-    while True:
-        time.sleep(60)
          
