@@ -10,8 +10,14 @@ import requests
 def call_llm(prompt):
     url = "https://integrate.api.nvidia.com/v1/chat/completions"
 
+    api_key = os.getenv("NVIDIA_API_KEY")
+
+    if not api_key:
+        print("❌ Missing NVIDIA_API_KEY")
+        return '{"task": "unknown", "score": 0.3}'
+
     headers = {
-        "Authorization": f"Bearer {os.getenv('NVIDIA_API_KEY')}",
+        "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json"
     }
 
@@ -24,13 +30,19 @@ def call_llm(prompt):
     }
 
     try:
-        response = requests.post(url, headers=headers, json=data, timeout=15)
+        response = requests.post(url, headers=headers, json=data, timeout=20)
+
+        # ❗ Important safety
+        if response.status_code != 200:
+            print("❌ API STATUS ERROR:", response.status_code, response.text)
+            return '{"task": "unknown", "score": 0.3}'
+
         result = response.json()
 
         return result["choices"][0]["message"]["content"]
 
     except Exception as e:
-        print("API ERROR:", e)
+        print("❌ API ERROR:", e)
         return '{"task": "unknown", "score": 0.3}'
 
 
@@ -39,81 +51,115 @@ def call_llm(prompt):
 # =========================
 def run_episode(task_name, code):
 
-    print("\n" + "="*50)
-    print("TASK:", task_name)
-    print("CODE:", code[:100])
+    try:
+        print("\n" + "=" * 50)
+        print("TASK:", task_name)
+        print("CODE PREVIEW:", code[:100])
 
-    # =========================
-    # 🧠 STRICT PROMPT
-    # =========================
-    prompt = f"""
-You are a STRICT code judge (like Codeforces).
+        # =========================
+        # 🧠 STRICT PROMPT
+        # =========================
+        prompt = f"""
+You are a STRICT competitive programming judge (like Codeforces).
 
-Task: {task_name}
+Task difficulty: {task_name}
 
-Code:
+Evaluate this code:
+
 {code}
 
-Evaluate VERY STRICTLY based on:
-- correctness
-- logic
-- efficiency
+Scoring Rules:
+- Completely wrong / buggy → 0.0 - 0.3
+- Partial / inefficient → 0.3 - 0.6
+- Correct but not optimal → 0.6 - 0.8
+- Fully correct + efficient → 0.8 - 1.0
 
-Rules:
-- Bad code MUST get < 0.4
-- Good code > 0.7
+STRICT CONDITIONS:
+- Syntax error → score = 0.0
+- Missing logic → < 0.4
+- Inefficient solution → reduce score
+- Clean + optimal → high score
 
-Return ONLY JSON:
+Return ONLY valid JSON:
 {{"task": "{task_name}", "score": <float>}}
 """
 
-    # =========================
-    # 📡 CALL MODEL
-    # =========================
-    raw = call_llm(prompt)
-    print("RAW:", raw)
+        # =========================
+        # 📡 CALL MODEL
+        # =========================
+        raw = call_llm(prompt)
+        print("RAW RESPONSE:", raw)
 
-    # =========================
-    # 🧪 PARSE JSON
-    # =========================
-    try:
-        data = json.loads(raw)
-    except:
-        match = re.search(r"\{.*?\}", raw, re.DOTALL)
-        if match:
-            try:
-                data = json.loads(match.group())
-            except:
-                print("JSON FAILED")
-                return {"task": task_name, "score": 0.3}
-        else:
-            return {"task": task_name, "score": 0.3}
+        # =========================
+        # 🧪 PARSE JSON SAFELY
+        # =========================
+        try:
+            data = json.loads(raw)
+        except:
+            match = re.search(r"\{.*?\}", raw, re.DOTALL)
+            if match:
+                try:
+                    data = json.loads(match.group())
+                except:
+                    print("❌ JSON extraction failed")
+                    data = {"task": task_name, "score": 0.3}
+            else:
+                print("❌ No JSON found")
+                data = {"task": task_name, "score": 0.3}
 
-    print("PARSED:", data)
+        print("PARSED:", data)
 
-    # =========================
-    # 📊 SAFE SCORE
-    # =========================
-    score = float(data.get("score", 0.3))
+        # =========================
+        # 📊 SAFE SCORE
+        # =========================
+        try:
+            score = float(data.get("score", 0.3))
+        except:
+            score = 0.3
 
-    # =========================
-    # ⚡ RULE PENALTIES
-    # =========================
-    if "for i in range(len" in code:
-        score -= 0.1
+        # =========================
+        # ⚡ HARD PENALTIES (IMPORTANT)
+        # =========================
 
-    if "binary_search" in code and "for" in code:
-        score -= 0.3
+        # Syntax check (VERY IMPORTANT)
+        try:
+            compile(code, "<string>", "exec")
+        except:
+            print("❌ Syntax error detected")
+            return {"task": task_name, "score": 0.0}
 
-    # syntax check
-    try:
-        compile(code, "<string>", "exec")
-    except:
-        score = min(score, 0.2)
+        # Weak logic penalties
+        if "pass" in code:
+            score = min(score, 0.2)
 
-    score = max(0.0, min(score, 1.0))
+        if len(code.strip()) < 10:
+            score = min(score, 0.2)
 
-    return {
-        "task": task_name,
-        "score": score
-    }
+        # Inefficiency penalties
+        if "for i in range(len" in code:
+            score -= 0.1
+
+        if "for" in code and "for" in code.split("for", 1)[-1]:
+            score -= 0.2  # nested loop penalty
+
+        # Hard task strictness
+        if task_name == "hard":
+            score *= 0.85
+
+        if task_name == "medium":
+            score *= 0.92
+
+        # Clamp score
+        score = max(0.0, min(score, 1.0))
+
+        return {
+            "task": task_name,
+            "score": round(score, 2)
+        }
+
+    except Exception as e:
+        print("🔥 CRITICAL ERROR:", e)
+        return {
+            "task": task_name,
+            "score": 0.0
+        }
