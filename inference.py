@@ -147,9 +147,3 @@ def main():
 if __name__ == "__main__":
     main()
         
-    import time
-
-    print("App running... keeping alive")
-
-    while True:
-        time.sleep(60)
