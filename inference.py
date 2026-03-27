@@ -68,7 +68,7 @@ def call_llm(prompt):
             timeout=20
        )
 
-       print("API response received")
+        print("API response received")
 
     except Exception as e:
         print("API ERROR:", e)
