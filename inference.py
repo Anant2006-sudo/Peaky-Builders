@@ -65,7 +65,7 @@ def call_llm(prompt):
             url,
             headers=headers,
             json=data,
-            timeout=20
+            timeout=10
        )
 
         print("API response received")
