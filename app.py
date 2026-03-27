@@ -1,26 +1,64 @@
 import gradio as gr
+import json
 from inference import run_episode
 
 def run_task(task):
     try:
         result = run_episode(task)
-        return f"✅ Task: {task.upper()}\n\nResult:\n{result}"
-    except Exception as e:
-        return f"❌ Error: {str(e)}"
 
+        # Parse JSON safely
+        parsed = json.loads(result)
+
+        score = parsed.get("score", 0)
+        task_name = parsed.get("task", task)
+
+        # Status logic
+        if score > 0.7:
+            status = "🔥 Excellent"
+        elif score > 0.4:
+            status = "👍 Good"
+        else:
+            status = "⚠️ Needs Improvement"
+
+        return f"""
+## ✅ Task: {task_name.upper()}
+
+### 📊 Score: {score}
+
+### 🎯 Status: {status}
+"""
+
+    except Exception as e:
+        return f"""
+## ❌ Error Occurred
+
+{str(e)}
+"""
+
+# UI Layout
 with gr.Blocks() as demo:
     gr.Markdown("# 🔥 Peaky Builders Code Reviewer")
+    gr.Markdown("Select a task and run AI-powered code evaluation.")
 
-    task_dropdown = gr.Dropdown(
-        choices=["easy", "medium", "hard"],
-        value="easy",
-        label="Select Task"
+    with gr.Row():
+        task_dropdown = gr.Dropdown(
+            choices=["easy", "medium", "hard"],
+            value="easy",
+            label="Select Task"
+        )
+
+    run_button = gr.Button("🚀 Run Review")
+
+    output = gr.Markdown(label="Output")
+
+    # Button click action
+    run_button.click(
+        fn=run_task,
+        inputs=task_dropdown,
+        outputs=output,
+        show_progress=True
     )
 
-    output = gr.Textbox(label="Output", lines=15)
-
-    run_button = gr.Button("Run Review")
-
-    run_button.click(fn=run_task, inputs=task_dropdown, outputs=output)
-
+# Launch app
 demo.launch()
+ 
