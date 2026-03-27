@@ -4,7 +4,7 @@ from inference import run_episode
 
 def run_task(task, code):
     try:
-        result = run_episode(task)
+        result = run_episode(task, code)
 
         # No json.loads needed
         parsed = result
