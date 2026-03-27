@@ -77,7 +77,7 @@ def call_llm(prompt):
     return response.json()["choices"][0]["message"]["content"]
 
 
-def run_episode(task_name: str, seed: Optional[int] = 42) -> dict:
+def run_episode(task_name: str, code: str, seed: Optional[int] = 42) -> dict:
     env = CodeReviewEnv(task_name=task_name, seed=seed)
     obs = env.reset()
 
@@ -85,7 +85,20 @@ def run_episode(task_name: str, seed: Optional[int] = 42) -> dict:
     print(f"Task: {task_name.upper()}")
     print(f"{'='*60}")
 
-    prompt = build_user_prompt(obs)
+    prompt = f"""
+You are an expert code reviewer.
+
+Task: {task_name}
+
+Review this code:
+
+{code}
+
+Return JSON with:
+- task
+- score (0 to 1)
+"""
+  
 
     raw = call_llm(prompt)
 
