@@ -138,7 +138,7 @@ def main():
         print("Set NVIDIA_API_KEY")
         sys.exit(1)
 
-    tasks = ["easy", "medium", "hard"] if args.all else [args.task]
+    tasks = ["easy"]
 
     for task in tasks:
         run_episode(task)
