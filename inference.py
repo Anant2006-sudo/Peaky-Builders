@@ -1,104 +1,95 @@
-import argparse
-import json
 import os
-import sys
-import requests
+import json
 import re
+import requests
 from typing import Optional
 
-print("🔄 Restarting...")
-
-from env.environment import CodeReviewEnv
-
-
-# ✅ Simple system prompt (8B friendly)
-SYSTEM_PROMPT = "You are an expert code reviewer."
-
-
-# ✅ LLM CALL (FIXED MODEL + TIMEOUT + LOGS)
-def call_llm(prompt):
-    url = "https://integrate.api.nvidia.com/v1/chat/completions"
+# =========================
+# 🔑 API CALL
+# =========================
+def call_llm(prompt: str) -> str:
+    url = "https://api.together.xyz/v1/chat/completions"
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('NVIDIA_API_KEY')}",
+        "Authorization": f"Bearer {os.environ.get('NVIDIA_API_KEY')}",
         "Content-Type": "application/json"
     }
 
-    data = {
-        "model": "meta/llama3-8b-instruct",  # ✅ FIXED (8B model)
+    payload = {
+        "model": "meta-llama/Llama-3-8b-instruct",
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": prompt}
         ],
-        "temperature": 0,  # ✅ more stable JSON
-        "max_tokens": 200
+        "temperature": 0.2
     }
 
     try:
-        print("🚀 Calling API...")
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
+        result = response.json()
+        print("API RESPONSE:", result)
 
-        response = requests.post(
-            url,
-            headers=headers,
-            json=data,
-            timeout=15
-        )
-
-        print("✅ API response received")
-
-        if response.status_code != 200:
-            print("❌ Bad response:", response.text)
-            return "ERROR"
+        return result["choices"][0]["message"]["content"]
 
     except Exception as e:
-        print("❌ API ERROR:", e)
-        return "ERROR"
-
-    return response.json()["choices"][0]["message"]["content"]
+        print("API ERROR:", e)
+        return '{"task": "unknown", "score": 0.3}'
 
 
-# ✅ MAIN FUNCTION
+# =========================
+# 🚀 MAIN FUNCTION
+# =========================
 def run_episode(task_name: str, code: str, seed: Optional[int] = 42) -> dict:
-    env = CodeReviewEnv(task_name=task_name, seed=seed)
-    obs = env.reset()
 
-    print(f"\n{'='*60}")
+    print("\n" + "="*60)
     print(f"Task: {task_name.upper()}")
-    print(f"{'='*60}")
+    print("="*60)
+    print("CODE RECEIVED:\n", code)
 
-    # ✅ STRONG PROMPT (8B OPTIMIZED)
+    # =========================
+    # 🧠 STRICT PROMPT
+    # =========================
     prompt = f"""
-You are an expert code reviewer.
+You are a STRICT code judge (like Codeforces).
 
 Task: {task_name}
 
-Review this code:
+Code:
 {code}
 
-Give a score between 0 and 1.
+Evaluate VERY STRICTLY based on:
+- correctness
+- logic
+- efficiency
+- edge cases
 
-STRICT RULES:
-- Return ONLY JSON
-- No explanation
-- No markdown
-- No extra text
+Scoring rules:
+- 0.9–1.0 → perfect code
+- 0.7–0.9 → good but minor issues
+- 0.4–0.7 → average / inefficient
+- 0.0–0.4 → incorrect / bad logic
 
-FORMAT:
-{{"task": "{task_name}", "score": 0.85}}
+IMPORTANT:
+- DO NOT be generous
+- Penalize bad logic heavily
+- If code is incorrect → score MUST be below 0.4
+
+Return ONLY valid JSON:
+{{"task": "{task_name}", "score": <float>}}
 """
 
-    # ✅ CALL MODEL
+    # =========================
+    # 📡 CALL LLM
+    # =========================
     raw = call_llm(prompt)
-    print("🧠 RAW RESPONSE:", raw)
+    print("RAW RESPONSE:", raw)
 
-    # ❌ If API failed
-    if raw == "ERROR":
-        return {"task": task_name, "score": 0.3}
-
-    # ✅ PARSE JSON (ROBUST)
+    # =========================
+    # 🧪 PARSE JSON
+    # =========================
     try:
         data = json.loads(raw)
     except:
+        print("⚠️ Direct JSON failed, trying regex...")
         match = re.search(r"\{.*?\}", raw, re.DOTALL)
         if match:
             try:
@@ -107,45 +98,45 @@ FORMAT:
                 print("❌ JSON extraction failed")
                 return {"task": task_name, "score": 0.3}
         else:
-            print("❌ No JSON found in response")
+            print("❌ No JSON found")
             return {"task": task_name, "score": 0.3}
 
-    print("✅ PARSED DATA:", data)
+    print("PARSED DATA:", data)
 
-    # ✅ SAFE EXTRACTION
-    try:
-        score = float(data.get("score", 0.3))
-    except:
-        score = 0.3
-
+    # =========================
+    # 📊 SAFE EXTRACTION
+    # =========================
+    score = float(data.get("score", 0.3))
     task = data.get("task", task_name)
 
-    # Clamp score (safety)
+    # =========================
+    # ⚡ RULE-BASED PENALTIES
+    # =========================
+
+    # bad python style
+    if "for i in range(len" in code:
+        print("⚠️ Penalty: non-pythonic loop")
+        score -= 0.1
+
+    # fake binary search
+    if "binary_search" in code and "for" in code:
+        print("⚠️ Penalty: not real binary search")
+        score -= 0.3
+
+    # syntax check
+    try:
+        compile(code, "<string>", "exec")
+    except:
+        print("⚠️ Penalty: syntax error")
+        score = min(score, 0.2)
+
+    # clamp score
     score = max(0.0, min(score, 1.0))
 
+    # =========================
+    # ✅ FINAL OUTPUT
+    # =========================
     return {
         "task": task,
         "score": score
     }
-
-
-# ✅ CLI (optional testing)
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--task", choices=["easy", "medium", "hard"], default="easy")
-    parser.add_argument("--all", action="store_true")
-    args = parser.parse_args()
-
-    if "NVIDIA_API_KEY" not in os.environ:
-        print("❌ Set NVIDIA_API_KEY")
-        sys.exit(1)
-
-    tasks = ["easy"] if not args.all else ["easy", "medium", "hard"]
-
-    for task in tasks:
-        result = run_episode(task, code="print('hello world')")
-        print("RESULT:", result)
-
-
-if __name__ == "__main__":
-    main()
