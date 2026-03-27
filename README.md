@@ -1,12 +1,7 @@
 ---
 title: Peaky Builders
-emoji: 🚀
-colorFrom: blue
-colorTo: green
 sdk: gradio
-sdk_version: 6.10.0
 app_file: app.py
-pinned: false
 ---
 
 # CodeReviewEnv — OpenEnv Hackathon Submission
