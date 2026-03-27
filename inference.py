@@ -85,34 +85,41 @@ def run_episode(task_name: str, code: str, seed: Optional[int] = 42) -> dict:
     print(f"Task: {task_name.upper()}")
     print(f"{'='*60}")
 
-    prompt = f"""
+   prompt = f"""
 You are an expert code reviewer.
 
 Task: {task_name}
 
 Review this code:
-
 {code}
 
-Return JSON with:
-- task
-- score (0 to 1)
+Give a score based on:
+- correctness
+- readability
+- formatting
+
+IMPORTANT:
+Return ONLY valid JSON. No explanation.
+
+Example:
+{{"task": "easy", "score": 0.85}}
 """
   
 
     raw = call_llm(prompt)
+    print("RAW RESPONSE:", raw)
 
     try:
         data = json.loads(raw)
     except:
         import re
-        m = re.search(r"\{.*\}", raw, re.DOTALL)
-        if m:
-            data = json.loads(m.group())
-        else:
-            print("JSON parse failed")
-            return {"task": task_name, "score": 0}
-
+        match = re.search(r"\{.*\}", raw, re.DOTALL)
+    if match:
+        data = json.loads(match.group())
+    else:
+        print("❌ JSON parse failed:", raw)
+        return {"task": task_name, "score": 0}
+        
     try:
         action = Action(
             comments=[
