@@ -5,7 +5,7 @@ import requests
 
 
 # =========================
-# 🔑 API CALL (NVIDIA NIM)
+# 🔑 SAFE API CALL (NVIDIA)
 # =========================
 def call_llm(prompt):
     url = "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -14,36 +14,42 @@ def call_llm(prompt):
 
     if not api_key:
         print("❌ Missing NVIDIA_API_KEY")
-        return '{"task": "unknown", "score": 0.3}'
-
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
-
-    data = {
-        "model": "meta/llama3-8b-instruct",
-        "messages": [
-            {"role": "user", "content": prompt}
-        ],
-        "temperature": 0.2
-    }
+        return '{"task":"unknown","score":0.3}'
 
     try:
-        response = requests.post(url, headers=headers, json=data, timeout=20)
+        print("🚀 Calling API...")
 
-        # ❗ Important safety
+        response = requests.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "meta/llama3-8b-instruct",
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.2
+            },
+            timeout=8   # 🔥 Prevent hanging
+        )
+
         if response.status_code != 200:
-            print("❌ API STATUS ERROR:", response.status_code, response.text)
-            return '{"task": "unknown", "score": 0.3}'
+            print("❌ API STATUS ERROR:", response.status_code)
+            return '{"task":"unknown","score":0.3}'
 
-        result = response.json()
+        data = response.json()
 
-        return result["choices"][0]["message"]["content"]
+        print("✅ API Response received")
+
+        return data["choices"][0]["message"]["content"]
+
+    except requests.exceptions.Timeout:
+        print("⏱️ API TIMEOUT")
+        return '{"task":"timeout","score":0.2}'
 
     except Exception as e:
         print("❌ API ERROR:", e)
-        return '{"task": "unknown", "score": 0.3}'
+        return '{"task":"error","score":0.2}'
 
 
 # =========================
@@ -64,28 +70,27 @@ You are a STRICT competitive programming judge (like Codeforces).
 
 Task difficulty: {task_name}
 
-Evaluate this code:
+Evaluate the following code:
 
 {code}
 
-Scoring Rules:
-- Completely wrong / buggy → 0.0 - 0.3
+Scoring Criteria:
+- Wrong / broken → 0.0 - 0.3
 - Partial / inefficient → 0.3 - 0.6
 - Correct but not optimal → 0.6 - 0.8
-- Fully correct + efficient → 0.8 - 1.0
+- Optimal & clean → 0.8 - 1.0
 
-STRICT CONDITIONS:
-- Syntax error → score = 0.0
+STRICT RULES:
+- Syntax error → 0.0
 - Missing logic → < 0.4
-- Inefficient solution → reduce score
-- Clean + optimal → high score
+- Inefficient solution → penalty
 
-Return ONLY valid JSON:
+Return ONLY JSON:
 {{"task": "{task_name}", "score": <float>}}
 """
 
         # =========================
-        # 📡 CALL MODEL
+        # 📡 CALL MODEL (SAFE)
         # =========================
         raw = call_llm(prompt)
         print("RAW RESPONSE:", raw)
@@ -118,35 +123,36 @@ Return ONLY valid JSON:
             score = 0.3
 
         # =========================
-        # ⚡ HARD PENALTIES (IMPORTANT)
+        # ⚡ HARD VALIDATIONS
         # =========================
 
-        # Syntax check (VERY IMPORTANT)
+        # Syntax check (CRITICAL)
         try:
             compile(code, "<string>", "exec")
         except:
             print("❌ Syntax error detected")
             return {"task": task_name, "score": 0.0}
 
-        # Weak logic penalties
-        if "pass" in code:
+        # Empty / weak code
+        if len(code.strip()) < 10:
             score = min(score, 0.2)
 
-        if len(code.strip()) < 10:
+        if "pass" in code:
             score = min(score, 0.2)
 
         # Inefficiency penalties
         if "for i in range(len" in code:
             score -= 0.1
 
-        if "for" in code and "for" in code.split("for", 1)[-1]:
-            score -= 0.2  # nested loop penalty
+        # Nested loop detection
+        if code.count("for") >= 2:
+            score -= 0.2
 
-        # Hard task strictness
+        # Hard difficulty stricter
         if task_name == "hard":
             score *= 0.85
 
-        if task_name == "medium":
+        elif task_name == "medium":
             score *= 0.92
 
         # Clamp score
