@@ -2,7 +2,7 @@ import gradio as gr
 import json
 from inference import run_episode
 
-def run_task(task):
+def run_task(task, code):
     try:
         result = run_episode(task)
 
@@ -46,7 +46,8 @@ with gr.Blocks() as demo:
             value="easy",
             label="Select Task"
         )
-
+    code_input = gr.Textbox(lines=15, label="Paste your code here")
+    
     run_button = gr.Button("🚀 Run Review")
 
     output = gr.Markdown(label="Output")
@@ -54,7 +55,7 @@ with gr.Blocks() as demo:
     # Button click action
     run_button.click(
         fn=run_task,
-        inputs=task_dropdown,
+        inputs=[task_dropdown, code_input],
         outputs=output,
         show_progress=True
     )
