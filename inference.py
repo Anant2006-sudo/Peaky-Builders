@@ -9,7 +9,6 @@ import requests
 # =========================
 def call_llm(prompt):
     url = "https://integrate.api.nvidia.com/v1/chat/completions"
-
     api_key = os.getenv("NVIDIA_API_KEY")
 
     if not api_key:
@@ -30,7 +29,7 @@ def call_llm(prompt):
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.2
             },
-            timeout=8   # 🔥 Prevent hanging
+            timeout=10
         )
 
         if response.status_code != 200:
@@ -39,17 +38,22 @@ def call_llm(prompt):
 
         data = response.json()
 
+        # 🔒 SAFE ACCESS
+        if "choices" not in data:
+            print("❌ Invalid API response:", data)
+            return '{"task":"unknown","score":0.3}'
+
         print("✅ API Response received")
 
         return data["choices"][0]["message"]["content"]
 
     except requests.exceptions.Timeout:
-        print("⏱️ API TIMEOUT")
+        print("⏱ API TIMEOUT")
         return '{"task":"timeout","score":0.2}'
 
     except Exception as e:
         print("❌ API ERROR:", e)
-        return '{"task":"error","score":0.2}'
+        return '{"task":"error","score":0.3}'
 
 
 # =========================
