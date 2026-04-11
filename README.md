@@ -8,7 +8,7 @@ pinned: false
 sdk_version: 4.44.0
 ---
 
-# 🏗️ Peaky Builders v2 - Construction Site RL Environment
+# 🏗️ Peaky Builders - Construction Site RL Environment
 
 [![Meta x SST Hackathon](https://img.shields.io/badge/Meta%20x%20SST-Hackathon%202026-blue)](https://www.scaler.com/school-of-technology/meta-pytorch-hackathon)
 [![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green)](https://github.com/meta-pytorch/OpenEnv)
@@ -323,10 +323,6 @@ trainer.train()
 - Hackathon: Meta PyTorch OpenEnv x SST 2026
 - Institution: [Your Institution]
 
-## 📝 License
-
-MIT License - see [LICENSE](LICENSE) file for details.
-
 ## 🙏 Acknowledgments
 
 - **Meta** & **Hugging Face** for OpenEnv framework
@@ -336,11 +332,9 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## 📞 Contact
 
-- **Hugging Face Space**: https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2
-- **GitHub**: [Your GitHub]
-- **Email**: [Your Email]
-- **Discord**: [Hackathon Discord]
-
+- **Hugging Face Space**: https://huggingface.co/spaces/Anant2006/Peaky_Builders
+- **GitHub**: [https://github.com/Anant2006-sudo]
+- **Email**: [anant555mi@gmail.com]
 ---
 
 **Built with ❤️ for the Meta PyTorch OpenEnv Hackathon 2026**
