@@ -236,7 +236,7 @@ def run_agent(agent_type, steps):
     return result_text, create_status_display(env._get_observation()), create_tasks_visualization(env._get_observation()), create_resources_visualization(env._get_observation()), create_timeline_visualization(), report_text
 
 # --- GRADIO UI ASSEMBLY ---
-with gr.Blocks(theme=gr.themes.Slate(), css=custom_css, title="Peaky Builders | OpenEnv") as demo:
+with gr.Blocks(theme=gr.themes.Soft(), css=custom_css, title="Peaky Builders | OpenEnv") as demo:
     
     with gr.Tabs():
         with gr.Tab("🎮 Environment Config"):
