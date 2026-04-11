@@ -3,7 +3,7 @@
 ## For Hackathon Judges & Reviewers
 
 ### 1. Try the Live Demo (Fastest! ⚡)
-Visit: **https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2**
+Visit: **https://huggingface.co/spaces/Anant2006/Peaky_Builders**
 
 **5-Minute Demo Flow:**
 1. Go to "Environment Setup" tab
@@ -17,8 +17,8 @@ Visit: **https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2**
 
 ```bash
 # Clone the repository
-git clone https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2
-cd Peaky_Builders_v2
+git clone https://huggingface.co/spaces/Anant2006/Peaky_Builders
+cd Peaky_Builders
 
 # Install dependencies
 pip install -r requirements.txt
@@ -209,8 +209,8 @@ env.reset()
 - API reference: See docstrings in peaky_builders_env.py
 
 ### Contact
-- Hugging Face: https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2
-- [Your contact info]
+- Hugging Face: https://huggingface.co/spaces/Anant2006/Peaky_Builders
+- [Email- anant555mi@gmail.com]
 
 ---
 
