@@ -278,8 +278,8 @@ Avg Budget:   91% ± 8%
 
 ### Local Setup
 ```bash
-git clone https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2
-cd Peaky_Builders_v2
+git clone https://huggingface.co/spaces/Anant2006/Peaky_Builders
+cd Peaky_Builders
 pip install -r requirements.txt
 python app.py
 ```
@@ -291,7 +291,7 @@ docker run -p 7860:7860 peaky-builders
 ```
 
 ### Hugging Face Space
-Already deployed at: https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2
+Already deployed at: https://huggingface.co/spaces/Anant2006/Peaky_Builders
 
 ---
 
@@ -349,17 +349,11 @@ Special thanks to:
 
 ---
 
-## 📝 License
-
-MIT License - see LICENSE file
-
----
-
 ## 📞 Contact
 
-- **Hugging Face**: https://huggingface.co/spaces/Anant2006/Peaky_Builders_v2
-- **GitHub**: [Your GitHub]
-- **Email**: [Your Email]
+- **Hugging Face**: https://huggingface.co/spaces/Anant2006/Peaky_Builders
+- **GitHub**: [https://github.com/Anant2006-sudo]
+- **Email**: [anant555mi@gmail.com]
 - **Discord**: Meta PyTorch Hackathon Server
 
 ---
