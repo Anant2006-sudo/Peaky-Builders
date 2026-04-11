@@ -1,6 +1,6 @@
 """
 Peaky Builders - God Level Interactive Gradio UI
-Deep Slate / IDE Aesthetic Theme
+Deep Slate / IDE Aesthetic Theme (Inline Styled)
 """
 
 import gradio as gr
@@ -20,26 +20,22 @@ history = {
     "days": [], "completion": [], "budget": [], "quality": [], "rewards": []
 }
 
-# --- Custom CSS mimicking the "AI Code Reviewer" aesthetic ---
+# --- Custom CSS for broad Gradio components ---
 custom_css = """
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
-/* Force dark mode background and font */
 body, .gradio-container { 
     background-color: #0b1120 !important; 
     color: #f8fafc !important; 
     font-family: 'Inter', sans-serif !important;
 }
 
-/* Style the main layout panels */
 .contain, .panel, .wrap {
     background-color: #111827 !important;
     border: 1px solid #1e293b !important;
     border-radius: 12px !important;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
 }
 
-/* Mimic the blue "Paste your code here" label style */
 .form-box > label > span, .block > label > span {
     background-color: #2563eb !important;
     color: white !important;
@@ -51,49 +47,26 @@ body, .gradio-container {
     margin-bottom: 8px !important;
 }
 
-/* Button styling */
 button.primary {
     background: #2563eb !important;
     border: none !important;
     color: white !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
-    transition: all 0.2s !important;
 }
 button.primary:hover {
     background: #1d4ed8 !important;
 }
 
-/* Input fields and dropdowns */
 input, select, .box {
     background-color: #0f172a !important;
     border: 1px solid #1e293b !important;
     color: #e2e8f0 !important;
     border-radius: 6px !important;
 }
-
-/* Custom HTML Dashboard Cards */
-.metric-card {
-    background-color: #0b1120;
-    padding: 20px;
-    border-radius: 10px;
-    border: 1px solid #1e293b;
-    text-align: left;
-}
-.metric-label { font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;}
-.metric-value { font-size: 26px; font-weight: 700; color: #f8fafc; }
-.metric-sub { font-size: 12px; color: #34d399; margin-top: 6px; }
-
-/* Main Header */
-.main-header {
-    padding: 20px 0;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #1e293b;
-}
 """
 
 def initialize_environment(project_type, difficulty, budget):
-    """Initialize a new environment"""
     global env, history
     
     budget_value = float(budget)
@@ -118,43 +91,48 @@ def initialize_environment(project_type, difficulty, budget):
     )
 
 def create_status_display(obs):
-    """Create HTML status display matching the new Deep Slate theme"""
+    """HTML Status Display using Inline Styles to bypass Gradio Sanitization"""
     status = obs["project_status"]
     weather_emoji = {"sunny": "☀️", "rainy": "🌧️", "stormy": "⛈️"}
     
     html = f"""
-    <div class="main-header">
+    <div style="padding: 20px 0; margin-bottom: 20px; border-bottom: 1px solid #1e293b; font-family: 'Inter', sans-serif;">
         <h2 style="margin-top: 0; font-size: 28px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 10px;">
             ⚡ Peaky Builders - AI RL Simulator
         </h2>
         <p style="color: #94a3b8; font-size: 14px; font-weight: 600; margin: 0;">Clean • Dynamic • Multi-Objective Analysis</p>
     </div>
     
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
-        <div class="metric-card">
-            <div class="metric-label">✅ Task Completion</div>
-            <div class="metric-value">{status['completion_percentage']:.1f}%</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 15px; font-family: 'Inter', sans-serif;">
+        <div style="flex: 1; min-width: 160px; background-color: #0b1120; padding: 20px; border-radius: 10px; border: 1px solid #1e293b;">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">✅ Task Completion</div>
+            <div style="font-size: 26px; font-weight: 700; color: #f8fafc;">{status['completion_percentage']:.1f}%</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">📅 Project Day</div>
-            <div class="metric-value">{status['days_elapsed']} <span style="font-size: 16px; color:#64748b;">/ {obs['max_days']}</span></div>
+        
+        <div style="flex: 1; min-width: 160px; background-color: #0b1120; padding: 20px; border-radius: 10px; border: 1px solid #1e293b;">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">📅 Project Day</div>
+            <div style="font-size: 26px; font-weight: 700; color: #f8fafc;">{status['days_elapsed']} <span style="font-size: 16px; color:#64748b;">/ {obs['max_days']}</span></div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">💰 Capital Remaining</div>
-            <div class="metric-value">${status['budget_remaining']:,.0f}</div>
-            <div class="metric-sub">🔥 {status['budget_used_percentage']:.1f}% Utilized</div>
+        
+        <div style="flex: 1; min-width: 160px; background-color: #0b1120; padding: 20px; border-radius: 10px; border: 1px solid #1e293b;">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">💰 Capital Remaining</div>
+            <div style="font-size: 26px; font-weight: 700; color: #f8fafc;">${status['budget_remaining']:,.0f}</div>
+            <div style="font-size: 12px; color: #34d399; margin-top: 6px; font-weight: 600;">🔥 {status['budget_used_percentage']:.1f}% Utilized</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">🎯 Quality Score</div>
-            <div class="metric-value">{status['quality_score']:.0f} <span style="font-size: 16px; color:#64748b;">/ 100</span></div>
+        
+        <div style="flex: 1; min-width: 160px; background-color: #0b1120; padding: 20px; border-radius: 10px; border: 1px solid #1e293b;">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">🎯 Quality Score</div>
+            <div style="font-size: 26px; font-weight: 700; color: #f8fafc;">{status['quality_score']:.0f} <span style="font-size: 16px; color:#64748b;">/ 100</span></div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">{weather_emoji.get(obs['weather'], '☁️')} Live Weather</div>
-            <div class="metric-value">{obs['weather'].title()}</div>
+        
+        <div style="flex: 1; min-width: 160px; background-color: #0b1120; padding: 20px; border-radius: 10px; border: 1px solid #1e293b;">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">{weather_emoji.get(obs['weather'], '☁️')} Live Weather</div>
+            <div style="font-size: 26px; font-weight: 700; color: #f8fafc;">{obs['weather'].title()}</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">⚠️ Active Incidents</div>
-            <div class="metric-value" style="color: {'#ef4444' if len(obs['incidents']) > 0 else '#f8fafc'};">{len(obs['incidents'])}</div>
+        
+        <div style="flex: 1; min-width: 160px; background-color: #0b1120; padding: 20px; border-radius: 10px; border: 1px solid #1e293b;">
+            <div style="font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px;">⚠️ Active Incidents</div>
+            <div style="font-size: 26px; font-weight: 700; color: {'#ef4444' if len(obs['incidents']) > 0 else '#f8fafc'};">{len(obs['incidents'])}</div>
         </div>
     </div>
     """
