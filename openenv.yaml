@@ -1,0 +1,12 @@
+name: peaky_builders
+version: 1.0.0
+description: A multi-objective reinforcement learning environment for construction project management and resource allocation.
+author: Peaky Builders Team
+type: python
+entry_point: peaky_builders_env:PeakyBuildersEnv
+dependencies:
+  - requirements.txt
+tags:
+  - reinforcement-learning
+  - resource-management
+  - openenv-hackathon
