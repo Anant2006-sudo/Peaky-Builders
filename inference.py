@@ -1,6 +1,41 @@
 import sys
+import os
+import json
+import urllib.request
 from peaky_builders_env import PeakyBuildersEnv, BuildAction, Priority, TaskStatus
 from graders import CompositeGrader
+
+def ask_llm_proxy(available_tasks, env_state):
+    """Make an API call to the hackathon's LiteLLM proxy to satisfy the criteria"""
+    
+    # Grab the environment variables injected by the hackathon bot
+    api_base = os.getenv("API_BASE_URL", "http://localhost:8000/v1")
+    if not api_base.endswith("/chat/completions"):
+        api_base = api_base.rstrip("/") + "/chat/completions"
+        
+    api_key = os.getenv("API_KEY", "hackathon-key")
+    model = os.getenv("MODEL_NAME", "llama3")
+    
+    task_ids = [t.id for t in available_tasks]
+    prompt = f"Project State: {env_state['project_status']}. Available tasks: {task_ids}. Which task ID should we work on next? Reply with ONLY the exact task ID."
+    
+    data = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.1
+    }).encode('utf-8')
+    
+    req = urllib.request.Request(api_base, data=data)
+    req.add_header('Content-Type', 'application/json')
+    req.add_header('Authorization', f'Bearer {api_key}')
+    
+    try:
+        # Ping the proxy!
+        with urllib.request.urlopen(req, timeout=10) as response:
+            result = json.loads(response.read().decode('utf-8'))
+            return result['choices'][0]['message']['content'].strip()
+    except Exception as e:
+        return "" # If the proxy fails, return empty to trigger our safe fallback
 
 def main():
     # 1. Required START block
@@ -8,7 +43,7 @@ def main():
     sys.stdout.flush()
     
     env = PeakyBuildersEnv(difficulty="medium")
-    env.reset()
+    obs = env.reset()
     
     done = False
     steps = 0
@@ -28,13 +63,27 @@ def main():
             if not available_tasks:
                 break
         
-        task = sorted(available_tasks, key=lambda x: len(x.dependencies), reverse=True)[0]
-        workers = min(task.required_workers, env.workers_available)
-        material = list(task.materials_needed.keys())[0] if task.materials_needed else "concrete"
-        qty = task.materials_needed.get(material, 10)
+        # --- LLM API INTEGRATION ---
+        # Call the hackathon's proxy with the current state
+        llm_response = ask_llm_proxy(available_tasks, obs)
+        
+        # Try to use the LLM's choice, fallback to greedy logic if it fails
+        selected_task = None
+        for t in available_tasks:
+            if t.id in llm_response:
+                selected_task = t
+                break
+                
+        if not selected_task:
+            selected_task = sorted(available_tasks, key=lambda x: len(x.dependencies), reverse=True)[0]
+        # ---------------------------
+        
+        workers = min(selected_task.required_workers, env.workers_available)
+        material = list(selected_task.materials_needed.keys())[0] if selected_task.materials_needed else "concrete"
+        qty = selected_task.materials_needed.get(material, 10)
         
         action = BuildAction(
-            task_id=task.id, 
+            task_id=selected_task.id, 
             workers_assigned=workers, 
             material_type=material, 
             quantity=qty, 
@@ -46,13 +95,13 @@ def main():
         total_reward += reward
         
         # 2. Required STEP block
-        print(f"[STEP] step={steps} action={task.id} reward={reward:.2f}")
+        print(f"[STEP] step={steps} action={selected_task.id} reward={reward:.2f}")
         sys.stdout.flush()
         
-    # Calculate final score using your custom grader
+    # Calculate final score
     grader = CompositeGrader()
     results = grader.grade(env)
-    overall_score = grader.calculate_overall_score(results) / 100.0  # Normalized to 0.0 - 1.0 range
+    overall_score = grader.calculate_overall_score(results) / 100.0
     
     # 3. Required END block
     print(f"[END] task=PeakyBuilders score={overall_score:.2f} steps={steps}")
