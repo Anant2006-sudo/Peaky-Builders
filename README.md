@@ -1,3 +1,10 @@
+---
+title: Peaky Builders
+sdk: gradio
+app_file: app.py
+sdk_version: 6.11.0
+---
+
 # 🏗️ Peaky Builders v2 - Construction Site RL Environment
 
 [![Meta x SST Hackathon](https://img.shields.io/badge/Meta%20x%20SST-Hackathon%202026-blue)](https://www.scaler.com/school-of-technology/meta-pytorch-hackathon)
