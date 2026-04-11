@@ -1,7 +1,10 @@
 ---
 title: Peaky Builders
-sdk: gradio
-app_file: app.py
+emoji: 🏗️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
 sdk_version: 4.44.0
 ---
 
