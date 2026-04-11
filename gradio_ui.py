@@ -1,6 +1,6 @@
 """
 Peaky Builders - God Level Interactive Gradio UI
-Meta PyTorch OpenEnv Hackathon x SST 2026 Evaluation Dashboard
+Deep Slate / IDE Aesthetic Theme
 """
 
 import gradio as gr
@@ -20,27 +20,75 @@ history = {
     "days": [], "completion": [], "budget": [], "quality": [], "rewards": []
 }
 
-# --- Custom CSS for Hackathon God-Level UI ---
+# --- Custom CSS mimicking the "AI Code Reviewer" aesthetic ---
 custom_css = """
-body { background-color: #0f172a; color: #f8fafc; }
-.metric-card {
-    background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid #334155;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-    text-align: center;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+/* Force dark mode background and font */
+body, .gradio-container { 
+    background-color: #0b1120 !important; 
+    color: #f8fafc !important; 
+    font-family: 'Inter', sans-serif !important;
 }
-.metric-label { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
-.metric-value { font-size: 28px; font-weight: bold; color: #f8fafc; }
-.metric-sub { font-size: 12px; color: #10b981; margin-top: 5px; }
+
+/* Style the main layout panels */
+.contain, .panel, .wrap {
+    background-color: #111827 !important;
+    border: 1px solid #1e293b !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Mimic the blue "Paste your code here" label style */
+.form-box > label > span, .block > label > span {
+    background-color: #2563eb !important;
+    color: white !important;
+    padding: 4px 12px !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    display: inline-block !important;
+    margin-bottom: 8px !important;
+}
+
+/* Button styling */
+button.primary {
+    background: #2563eb !important;
+    border: none !important;
+    color: white !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s !important;
+}
+button.primary:hover {
+    background: #1d4ed8 !important;
+}
+
+/* Input fields and dropdowns */
+input, select, .box {
+    background-color: #0f172a !important;
+    border: 1px solid #1e293b !important;
+    color: #e2e8f0 !important;
+    border-radius: 6px !important;
+}
+
+/* Custom HTML Dashboard Cards */
+.metric-card {
+    background-color: #0b1120;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #1e293b;
+    text-align: left;
+}
+.metric-label { font-size: 13px; color: #94a3b8; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;}
+.metric-value { font-size: 26px; font-weight: 700; color: #f8fafc; }
+.metric-sub { font-size: 12px; color: #34d399; margin-top: 6px; }
+
+/* Main Header */
 .main-header {
-    background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%);
-    padding: 30px;
-    border-radius: 15px;
-    color: white;
-    border-left: 5px solid #6366f1;
+    padding: 20px 0;
     margin-bottom: 20px;
+    border-bottom: 1px solid #1e293b;
 }
 """
 
@@ -58,7 +106,6 @@ def initialize_environment(project_type, difficulty, budget):
     )
     obs = env.reset()
     
-    # Reset history
     history = {"days": [0], "completion": [0], "budget": [budget_value], "quality": [100], "rewards": [0]}
     
     return (
@@ -67,47 +114,47 @@ def initialize_environment(project_type, difficulty, budget):
         create_tasks_visualization(obs),
         create_resources_visualization(obs),
         create_timeline_visualization(),
-        gr.update(value="Awaiting episode completion...") # Reset grader report
+        gr.update(value="Awaiting episode completion...") 
     )
 
 def create_status_display(obs):
-    """Create HTML status display with God-Level UI components"""
+    """Create HTML status display matching the new Deep Slate theme"""
     status = obs["project_status"]
     weather_emoji = {"sunny": "☀️", "rainy": "🌧️", "stormy": "⛈️"}
     
     html = f"""
     <div class="main-header">
-        <h2 style="margin-top: 0; font-size: 32px; font-weight: bold; font-family: monospace;">
-            🏗️ PEAKY BUILDERS // OPENENV SIMULATOR
+        <h2 style="margin-top: 0; font-size: 28px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 10px;">
+            ⚡ Peaky Builders - AI RL Simulator
         </h2>
-        <p style="opacity: 0.8; font-family: monospace;">Meta x SST Hackathon Live Evaluation Interface</p>
+        <p style="color: #94a3b8; font-size: 14px; font-weight: 600; margin: 0;">Clean • Dynamic • Multi-Objective Analysis</p>
     </div>
     
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
         <div class="metric-card">
-            <div class="metric-label">📊 Completion</div>
+            <div class="metric-label">✅ Task Completion</div>
             <div class="metric-value">{status['completion_percentage']:.1f}%</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">📅 Day</div>
-            <div class="metric-value">{status['days_elapsed']} / {obs['max_days']}</div>
+            <div class="metric-label">📅 Project Day</div>
+            <div class="metric-value">{status['days_elapsed']} <span style="font-size: 16px; color:#64748b;">/ {obs['max_days']}</span></div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">💰 Budget</div>
+            <div class="metric-label">💰 Capital Remaining</div>
             <div class="metric-value">${status['budget_remaining']:,.0f}</div>
-            <div class="metric-sub">{status['budget_used_percentage']:.1f}% Utilized</div>
+            <div class="metric-sub">🔥 {status['budget_used_percentage']:.1f}% Utilized</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">⭐ Quality</div>
-            <div class="metric-value">{status['quality_score']:.0f} / 100</div>
+            <div class="metric-label">🎯 Quality Score</div>
+            <div class="metric-value">{status['quality_score']:.0f} <span style="font-size: 16px; color:#64748b;">/ 100</span></div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">🌤️ Weather</div>
-            <div class="metric-value">{weather_emoji.get(obs['weather'], '☁️')} {obs['weather'].title()}</div>
+            <div class="metric-label">{weather_emoji.get(obs['weather'], '☁️')} Live Weather</div>
+            <div class="metric-value">{obs['weather'].title()}</div>
         </div>
         <div class="metric-card">
-            <div class="metric-label">⚠️ Incidents</div>
-            <div class="metric-value" style="color: {'#ef4444' if len(obs['incidents']) > 0 else '#10b981'};">{len(obs['incidents'])}</div>
+            <div class="metric-label">⚠️ Active Incidents</div>
+            <div class="metric-value" style="color: {'#ef4444' if len(obs['incidents']) > 0 else '#f8fafc'};">{len(obs['incidents'])}</div>
         </div>
     </div>
     """
@@ -120,7 +167,7 @@ def create_tasks_visualization(obs):
         for t in obs["tasks"]
     ])
     
-    status_colors = {"completed": "#10b981", "in_progress": "#3b82f6", "not_started": "#64748b", "blocked": "#ef4444"}
+    status_colors = {"completed": "#34d399", "in_progress": "#3b82f6", "not_started": "#475569", "blocked": "#ef4444"}
     fig = go.Figure()
     
     for status in ["completed", "in_progress", "not_started", "blocked"]:
@@ -145,11 +192,11 @@ def create_resources_visualization(obs):
     
     fig.add_trace(go.Indicator(
         mode="gauge+number", value=resources["workers_available"],
-        gauge={"axis": {"range": [0, 20]}, "bar": {"color": "#6366f1"}, "steps": [{"range": [0, 5], "color": "#ef4444"}, {"range": [5, 15], "color": "#eab308"}]}
+        gauge={"axis": {"range": [0, 20]}, "bar": {"color": "#3b82f6"}, "steps": [{"range": [0, 5], "color": "#ef4444"}, {"range": [5, 15], "color": "#f59e0b"}]}
     ), row=1, col=1)
     
     materials = resources["materials"]
-    fig.add_trace(go.Bar(x=list(materials.keys()), y=list(materials.values()), marker=dict(color="#10b981")), row=1, col=2)
+    fig.add_trace(go.Bar(x=list(materials.keys()), y=list(materials.values()), marker=dict(color="#34d399")), row=1, col=2)
     fig.update_layout(height=350, showlegend=False, template="plotly_dark", paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
     return fig
 
@@ -159,7 +206,7 @@ def create_timeline_visualization():
     
     fig.add_trace(go.Scatter(x=history["days"], y=history["completion"], mode='lines', line=dict(color='#3b82f6', width=2), fill='tozeroy'), row=1, col=1)
     fig.add_trace(go.Scatter(x=history["days"], y=history["budget"], mode='lines', line=dict(color='#ef4444', width=2)), row=1, col=2)
-    fig.add_trace(go.Scatter(x=history["days"], y=history["quality"], mode='lines', line=dict(color='#eab308', width=2)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=history["days"], y=history["quality"], mode='lines', line=dict(color='#f59e0b', width=2)), row=2, col=1)
     
     cum_rewards = [sum(history["rewards"][:i+1]) for i in range(len(history["rewards"]))]
     fig.add_trace(go.Scatter(x=history["days"], y=cum_rewards, mode='lines', line=dict(color='#8b5cf6', width=2), fill='tozeroy'), row=2, col=2)
@@ -168,13 +215,10 @@ def create_timeline_visualization():
     return fig
 
 def evaluate_episode(done):
-    """Run the graders.py logic if the episode is done"""
-    if not done or env is None:
-        return "Episode in progress..."
+    if not done or env is None: return "Episode in progress..."
     return grader.generate_report(env)
 
 def run_agent(agent_type, steps):
-    """Run either Random or Greedy agent"""
     global env
     if env is None: return "❌ Initialize environment first!", None, None, None, None, "No Data"
     
@@ -225,13 +269,12 @@ def run_agent(agent_type, steps):
     return result_text, create_status_display(env._get_observation()), create_tasks_visualization(env._get_observation()), create_resources_visualization(env._get_observation()), create_timeline_visualization(), report_text
 
 # --- GRADIO UI ASSEMBLY ---
-with gr.Blocks(theme=gr.themes.Base(), css=custom_css, title="Peaky Builders | OpenEnv") as demo:
+with gr.Blocks(theme=gr.themes.Base(primary_hue="blue", neutral_hue="slate"), css=custom_css, title="Peaky Builders | OpenEnv") as demo:
     
     with gr.Tabs():
         with gr.Tab("🎮 Environment Config"):
             with gr.Row():
                 with gr.Column(scale=2):
-                    gr.Markdown("### ⚙️ OpenEnv Initialization\nConfigure the simulation boundaries before attaching an agent.")
                     project_type = gr.Dropdown(["Residential", "Commercial", "Infrastructure"], value="Commercial", label="Project Class")
                     difficulty = gr.Dropdown(["Easy", "Medium", "Hard"], value="Hard", label="Environment Volatility")
                     budget = gr.Number(value=1000000, label="Starting Capital ($)")
@@ -243,15 +286,13 @@ with gr.Blocks(theme=gr.themes.Base(), css=custom_css, title="Peaky Builders | O
         with gr.Tab("🤖 Agent Execution & Evaluation"):
             with gr.Row():
                 with gr.Column(scale=1):
-                    gr.Markdown("### Policy Execution\nTest baseline policies against the environment.")
                     agent_dropdown = gr.Dropdown(["Random Agent", "Greedy Baseline"], value="Greedy Baseline", label="Select Policy")
                     steps_slider = gr.Slider(1, 100, value=50, step=1, label="Max Timesteps")
                     auto_btn = gr.Button("⚡ Execute Policy Sequence", variant="primary")
                     auto_output = gr.Textbox(label="Agent Trace Logs", lines=12)
                 
                 with gr.Column(scale=2):
-                    gr.Markdown("### 🏆 Hackathon Grader Report\nPowered by `graders.py` Composite Grader")
-                    grader_report = gr.Textbox(label="Final Evaluation", lines=16, value="Run an episode to completion to generate the Hackathon Grader Report.")
+                    grader_report = gr.Textbox(label="AI Review Result", lines=16, value="Run an episode to completion to generate the Hackathon Grader Report.")
 
         with gr.Tab("📈 State Space Analytics"):
             tasks_plot = gr.Plot(label="Task Progress")
