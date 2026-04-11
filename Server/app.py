@@ -1,6 +1,6 @@
 import sys
 import os
-# Tell Python to look in the parent directory for your environment files
+# Tell Python to look in the root directory for your environment files
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from fastapi import FastAPI, HTTPException
@@ -9,7 +9,8 @@ import uvicorn
 import gradio as gr
 
 from peaky_builders_env import PeakyBuildersEnv, BuildAction, Priority
-from app import demo  # Imports your God-Level Gradio dashboard from the root app.py
+# We rename your original app.py to gradio_ui.py to avoid naming conflicts
+from gradio_ui import demo  
 
 app = FastAPI(title="Peaky Builders OpenEnv API")
 env = PeakyBuildersEnv()
@@ -41,9 +42,13 @@ def step_env(action: ActionRequest):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-# Mount your UI so humans can still see it
+# Mount your Gradio UI so humans can still see it
 app = gr.mount_gradio_app(app, demo, path="/")
 
-if __name__ == "__main__":
+def main():
+    """Entry point for the OpenEnv bot"""
     uvicorn.run(app, host="0.0.0.0", port=7860)
+
+if __name__ == "__main__":
+    main()
     
